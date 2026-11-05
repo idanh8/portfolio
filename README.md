@@ -82,3 +82,9 @@ That page is GitHub's, not this site's, so the request never reached the site. C
 3. After renaming the repository, the address changes to match the new name (`https://<user>.github.io/<new-name>/`). Old bookmarks and cached tabs point at the old address.
 
 The pages also guard against the one case the site itself can cause: opening the home page at an address without a trailing slash, where relative links would otherwise resolve one folder too high. The 404 page sets its base address itself, so its styles and links work at any depth.
+
+## Custom domain (idanhorowitz.me)
+
+The domain is attached to the user site `idanh8/idanh8.github.io`, not to this repository. That makes every project site of `idanh8` appear under the domain, so this one is served at `https://idanhorowitz.me/portfolio/`, and the user site redirects `https://idanhorowitz.me/` there.
+
+Do not set a custom domain in this repository's Settings > Pages; leave the field empty. The 404 page detects the `/portfolio/` prefix itself, so it works on the domain and on `idanh8.github.io`.
