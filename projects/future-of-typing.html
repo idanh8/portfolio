@@ -59,6 +59,18 @@
 </figure>
 <p>The keyboard is a Streamlit app; the pointing scripts use OpenCV, MediaPipe and PyAutoGUI.</p>
 </section>
+<section aria-labelledby="how-the-suggestions-work">
+<h2 id="how-the-suggestions-work">How the suggestions work</h2>
+<ul>
+<li>At each step, Gemini Pro is asked for seven one-word continuations and five three-word continuations of the text so far, in the chosen style and mood.</li>
+<li>Refreshing asks for new suggestions that exclude the ones on screen, and duplicates between the word and phrase lists are dropped.</li>
+<li>If the model returns nothing, for example when a safety filter blocks a reply, the keyboard falls back to placeholders instead of breaking.</li>
+</ul>
+</section>
+<section aria-labelledby="what-i-would-test-next">
+<h2 id="what-i-would-test-next">What I would test next</h2>
+<p>The prototype was built and demonstrated, not formally evaluated. A proper test would be a small user study in a headset comparing it with the standard floating QWERTY keyboard on words per minute, error rate and effort, using the built-in thumbs-up and thumbs-down ratings to measure how often suggestions are accepted.</p>
+</section>
 <section aria-labelledby="team">
 <h2 id="team">Team</h2>
 <p>Final project for the Intelligent Interactive Systems course (Winter 2023/24 semester), built with Jacob Link.</p>
@@ -73,6 +85,8 @@
     <ol>
       <li><a href="#the-problem">The problem</a></li>
       <li><a href="#what-we-built">What we built</a></li>
+      <li><a href="#how-the-suggestions-work">How the suggestions work</a></li>
+      <li><a href="#what-i-would-test-next">What I would test next</a></li>
       <li><a href="#team">Team</a></li>
     </ol>
   </nav>

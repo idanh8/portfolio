@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Neighborhood Smoothing for Calibration | Idan Horowitz</title>
-<meta name="description" content="NeSCal: a PyTorch training objective that improves deep learning classifier calibration. M.Sc. thesis research, Technion.">
+<meta name="description" content="NeSCal: a training regulariser that improves neural-network calibration by smoothing predictions across neighbours in representation space. M.Sc. thesis research, Technion.">
 <script>(function(){var p=location.pathname;if(location.protocol!=="file:"&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
 <script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/css/site.css">
@@ -29,7 +29,7 @@
     <a class="back-link" href="../index.html#work"><span aria-hidden="true">&larr;</span> All work</a>
     <p class="eyebrow">M.Sc. thesis research &middot; Technion &middot; 2024&ndash;2026</p>
     <h1>Neighborhood Smoothing for Calibration</h1>
-    <p class="lede">Developed NeSCal, a PyTorch training objective that improves deep learning classifier calibration by smoothing predictions across learned neighborhoods.</p>
+    <p class="lede">NeSCal is a training regulariser that makes neural networks' confidence more trustworthy by smoothing predictions across neighbouring examples in the network's own representation space.</p>
     <ul class="meta-row">
       <li>Supervised by Prof. Avigdor Gal</li>
       <li><a href="https://github.com/idanh8/nescal_paper_code" rel="noopener">Code</a></li>
@@ -41,18 +41,46 @@
   <article class="prose">
 <section aria-labelledby="headline-results">
 <h2 id="headline-results">Headline results</h2>
-<ul class="stats wide" aria-label="Headline results on CIFAR-100 with ResNet-50, versus cross-entropy">
-  <li class="stat"><p class="stat-label">Negative log-likelihood</p><p class="stat-value">&minus;8.6%</p><p class="stat-note">CIFAR-100, ResNet-50, versus cross-entropy</p></li>
-  <li class="stat"><p class="stat-label">Accuracy</p><p class="stat-value">+1.90 pp</p><p class="stat-note">CIFAR-100, ResNet-50, versus cross-entropy</p></li>
-  <li class="stat"><p class="stat-label">Experimental settings</p><p class="stat-value">11</p><p class="stat-note">image, text and tabular</p></li>
+<ul class="stats four wide" aria-label="Headline results">
+  <li class="stat"><p class="stat-label">NLL improvement</p><p class="stat-value">8.6%</p><p class="stat-note">Lower negative log-likelihood than cross-entropy on CIFAR-100 with ResNet-50 (lower is better)</p></li>
+  <li class="stat"><p class="stat-label">Best after temperature scaling</p><p class="stat-value">7 of 8</p><p class="stat-note">Lowest NLL among all evaluated training methods in seven of eight image and tabular settings</p></li>
+  <li class="stat"><p class="stat-label">Better than cross-entropy</p><p class="stat-value">11 of 11</p><p class="stat-note">Lower test NLL in every main dataset and architecture setting</p></li>
+  <li class="stat"><p class="stat-label">Extra inference cost</p><p class="stat-value">None</p><p class="stat-note">The neighbour graph is used only during training</p></li>
+</ul>
+<p>NLL (negative log-likelihood) measures how much probability a model puts on the right answer, so it rewards being confident when right and penalises being confident when wrong. Temperature scaling is the standard post-hoc fix for overconfidence; NeSCal's advantage held after it was applied.</p>
+</section>
+<section aria-labelledby="the-problem">
+<h2 id="the-problem">The problem</h2>
+<p>A classifier is calibrated when its confidence matches how often it is right: of all the predictions it makes with 80% confidence, about 80% should be correct. Modern deep networks tend to be overconfident, which matters wherever a predicted probability feeds a decision.</p>
+<p>Training-time fixes such as focal loss, label smoothing, MMCE and MDCA adjust each prediction, or a batch of confidences, on its own. None of them uses where examples sit in the network's representation space. NeSCal starts from the idea that examples the network already represents as similar should receive similar predictive distributions, and that enforcing this improves calibration.</p>
+</section>
+<section aria-labelledby="how-nescal-works">
+<h2 id="how-nescal-works">How NeSCal works</h2>
+<ul>
+<li><strong>Warm up.</strong> Train with cross-entropy as usual for an initial period; when to switch on the smoothing is a tuned hyperparameter.</li>
+<li><strong>Build a neighbour graph.</strong> Embed the training set with the network itself and connect each example to its k nearest neighbours by cosine similarity. The graph is built once.</li>
+<li><strong>Smooth the predictions.</strong> Add a penalty: the Jensen-Shannon divergence between each example's predicted distribution and its neighbours'. Its weight can stay constant or decay on a cosine schedule.</li>
+<li><strong>Keep it cheap.</strong> Neighbours' predictions are cached and refreshed as each batch is seen, so the penalty costs a lookup rather than extra forward passes.</li>
+<li><strong>Nothing changes at inference.</strong> The graph and the penalty exist only during training, so the deployed model has the same size and speed as one trained with cross-entropy.</li>
 </ul>
 </section>
 <section aria-labelledby="what-i-did">
 <h2 id="what-i-did">What I did</h2>
 <ul>
-<li>Developed NeSCal, a PyTorch training objective that improves deep learning classifier calibration by smoothing predictions across learned neighborhoods. Derived theoretical calibration-error bounds.</li>
-<li>Designed reproducible experiments with baselines and ablations across 11 image, text and tabular settings. On CIFAR-100 with ResNet-50, reduced NLL by 8.6% and improved accuracy by 1.90 percentage points versus cross-entropy.</li>
-<li>Evaluated classifier calibration under distribution shift using corrupted images and tested how smoothing timing affected performance.</li>
+<li><strong>Designed NeSCal and built it in PyTorch</strong> as a drop-in regulariser that sits next to cross-entropy in any training loop: ResNet-50 on images, MLPs on tabular data, text classifiers, and frozen pretrained encoders with optional fine-tuning.</li>
+<li><strong>Proved why it works.</strong> Derived theoretical calibration-error bounds, and showed that the smoothing penalty limits how far confidence can differ between neighbouring examples, and that locally it behaves like a graph Laplacian under the Fisher information metric. Wrote diagnostics that check each inequality on trained models.</li>
+<li><strong>Benchmarked it against the field:</strong> six training-time methods (label smoothing, focal loss, MMCE, MDCA, S-AvUC and MbLS) and five post-hoc calibrators, starting with temperature scaling, across 11 image, text and tabular settings. Hyperparameters were chosen on search seeds and the results confirmed on separate seeds.</li>
+<li><strong>Stress-tested it:</strong> corrupted images at increasing severity, out-of-distribution inputs, perturbations, ablations, Wilcoxon signed-rank tests across settings, and a random-graph control that keeps the penalty but scrambles the neighbours, to test whether the gain comes from the representation space.</li>
+<li><strong>Got the result:</strong> lower NLL than cross-entropy in all 11 settings and the best NLL after temperature scaling in seven of eight image and tabular settings. On CIFAR-100 with ResNet-50, NLL fell by 8.6% and accuracy rose by 1.90 percentage points.</li>
+</ul>
+</section>
+<section aria-labelledby="built-to-deploy">
+<h2 id="built-to-deploy">Built to deploy</h2>
+<ul>
+<li><strong>Zero serving cost.</strong> The trained model is an ordinary classifier: no extra parameters, memory or latency in production.</li>
+<li><strong>Model-agnostic.</strong> The same loss trained convolutional, MLP and text architectures without changes to the models.</li>
+<li><strong>Scales to real datasets.</strong> Neighbour search runs in chunks on normalised embeddings, with optional PCA or UMAP reduction before the graph is built.</li>
+<li><strong>Reproducible end to end.</strong> One command runs the sweeps, post-hoc calibration and reporting from a JSON config, with a dry-run mode and unit tests for the orchestration.</li>
 </ul>
 </section>
 <section aria-labelledby="publication">
@@ -69,7 +97,10 @@
     <p>On this page</p>
     <ol>
       <li><a href="#headline-results">Headline results</a></li>
+      <li><a href="#the-problem">The problem</a></li>
+      <li><a href="#how-nescal-works">How NeSCal works</a></li>
       <li><a href="#what-i-did">What I did</a></li>
+      <li><a href="#built-to-deploy">Built to deploy</a></li>
       <li><a href="#publication">Publication</a></li>
     </ol>
   </nav>

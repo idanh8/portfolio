@@ -17,6 +17,8 @@ def main(csv_path):
     rows = []
     with open(csv_path, newline="") as f:
         for r in csv.DictReader(f):
+            if r["spec"] not in ("points only", "consistent composite (opp. rating /5 both windows)"):
+                continue
             rows.append(dict(spec=r["spec"], method=r["method"], bootstrap=r["bootstrap"],
                              point=round(float(r["point"]), 4), lo=round(float(r["lo"]), 4),
                              hi=round(float(r["hi"]), 4), excludes_zero=r["excludes_zero"] == "True"))

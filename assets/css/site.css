@@ -399,3 +399,42 @@ mark.placeholder {
   .hero { grid-template-columns: minmax(0, 1fr) 300px; gap: 3.5rem; }
   .portrait { order: 0; width: 300px; height: 300px; border-radius: 28px; }
 }
+
+/* ---------- Four stat tiles: 2 x 2 from small tablets up ---------- */
+.stats.four { grid-template-columns: 1fr; }
+@media (min-width: 30rem) { .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Architecture diagram (CLARA): real text, works at any width ---------- */
+.arch ol, .arch ul { padding-left: 0; }
+.arch li { margin: 0; }
+.arch-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+.arch-node {
+  position: relative; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0.9rem 1.1rem; box-shadow: var(--shadow);
+}
+.arch-node:not(:last-child)::after {
+  content: "\2193"; position: absolute; left: 50%; bottom: -2.05rem; transform: translateX(-50%);
+  color: var(--muted); font-size: 1.25rem; line-height: 1;
+}
+.arch-io { background: var(--surface-2); box-shadow: none; }
+.arch-gate { border-color: var(--border-strong); }
+.arch-kicker { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.arch-title { margin: 0.1rem 0 0.3rem; font-weight: 650; }
+.arch-desc { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+.arch-tools {
+  list-style: none; margin: 0.6rem 0 0; display: grid; gap: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.arch-tools li { border: 1px solid var(--border); border-radius: 9px; padding: 0.55rem 0.75rem; font-size: 0.88rem; background: var(--bg); }
+.arch-tools strong { display: block; }
+.arch-tools span { color: var(--text-2); }
+.arch-routes { list-style: none; margin: 0.65rem 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.arch-routes li { font-size: 0.82rem; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1.5px solid var(--border-strong); color: var(--text); }
+.arch-routes li.ok { border-color: var(--series-level); }
+.arch-routes li.ok::before { content: "\2192\00a0"; }
+.arch-routes li.back { border-style: dashed; border-color: var(--series-change); }
+.arch-routes li.back::before { content: "\21a9\00a0"; }
+.arch-routes li.limit { color: var(--text-2); }
+
+/* Lists that are layout, not bullets, take no prose indent */
+.prose ul.stats, .prose ul.link-list, .prose ul.components, .prose ul.viz-legend { padding-left: 0; }

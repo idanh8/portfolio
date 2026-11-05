@@ -24,8 +24,7 @@
   var GROUP_NAME = { change: "Compares the change (before to after)", level: "Compares the level afterwards" };
   var UNITS = {
     "points only": { unit: "points", axis: "Effect of replacing the manager, league points over the next nine matches" },
-    "consistent composite (opp. rating /5 both windows)": { unit: "score", axis: "Effect on the composite score (consistent scaling), next nine matches" },
-    "stored composite (as published)": { unit: "score", axis: "Effect on the composite score (as in the course report), next nine matches" }
+    "consistent composite (opp. rating /5 both windows)": { unit: "score", axis: "Effect on the composite score over the next nine matches" }
   };
 
   var chartEl = root.querySelector(".viz-chart");

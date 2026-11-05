@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>CLARA, multi-agent loan risk assessment | Idan Horowitz</title>
-<meta name="description" content="CLARA: a multi-agent LangChain prototype for loan-application risk assessment.">
+<meta name="description" content="CLARA: a seven-agent LangChain system for loan risk assessment, combining ML models, retrieval over Lending Club loans and self-correcting LLM agents.">
 <script>(function(){var p=location.pathname;if(location.protocol!=="file:"&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
 <script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/css/site.css">
@@ -29,22 +29,79 @@
     <a class="back-link" href="../index.html#work"><span aria-hidden="true">&larr;</span> All work</a>
     <p class="eyebrow">Multi-Agent Loan Risk Assessment Prototype</p>
     <h1>CLARA</h1>
-    <p class="lede">Loan-assessment prototype combining predictive models, retrieval, LLM agents, and evaluation-driven revisions.</p>
+    <p class="lede">Seven agents that combine predictive models, retrieval over 2.5 million real loans and LLM reasoning to assess a loan application, check their own work, and write up the decision.</p>
     <ul class="meta-row">
       <li><a href="https://github.com/idanh8/CLARA" rel="noopener">Code</a></li>
-      <li>LangChain &middot; RAG &middot; Streamlit</li>
+      <li>LangChain &middot; GPT-4o &middot; Qdrant &middot; scikit-learn &middot; Streamlit</li>
     </ul>
   </div>
 </div>
 <div class="container project-layout">
   <article class="prose">
-<section aria-labelledby="what-it-does">
-<h2 id="what-it-does">What it does</h2>
-<p>Built a 7-agent LangChain pipeline (behavioral profiling, interest-rate prediction, risk categorization, RAG-grounded decisioning, RAG validation, and report generation) that automates loan-application risk assessment, wrapped in a Streamlit app.</p>
+<section aria-labelledby="the-problem">
+<h2 id="the-problem">The problem</h2>
+<p>Assessing a loan means reading months of bank statements and card transactions, checking them against the bank's criteria and writing up a decision. It is slow, paperwork-heavy and not always reliable, and a model that only outputs a risk score does not explain itself to the banker who has to sign off.</p>
+<p>CLARA (Credit &amp; Loan Assessment with Risk Agents) is a modular multi-agent system designed to aid financial institutions in their assessment of loan applications, driving decision-making and reducing cumbersome paperwork.</p>
+</section>
+<section aria-labelledby="what-i-built">
+<h2 id="what-i-built">What I built</h2>
+<p>A banker fills in the application, uploads the applicant's bank and card statements, adds comments and sets the bank's current risk tolerance. Seven agents then work through the case, and the banker gets back a decision, a short motivation and a full report they can edit and regenerate. Applications and decisions are saved to a history.</p>
+<ul>
+<li><strong>Predictive models and LLM agents together:</strong> classical models price the loan and score its risk, and LLM agents profile the applicant, reason about the decision and write it up.</li>
+<li><strong>Grounded decisions:</strong> every decision is compared with the most similar real loans before it is made.</li>
+<li><strong>Self-correcting:</strong> an evaluator can send work back to earlier agents, with a bounded number of revisions.</li>
+<li><strong>Runs on paid or free models:</strong> Azure OpenAI GPT-4o, or open models through Hugging Face.</li>
+<li><strong>Wrapped in a Streamlit app</strong> built on a LangChain pipeline.</li>
+</ul>
+<figure class="arch wide">
+<ol class="arch-flow" aria-label="CLARA pipeline, top to bottom">
+  <li class="arch-node arch-io"><p class="arch-kicker">Input</p><p class="arch-title">Loan application</p><p class="arch-desc">Application form, bank and card transactions (CSV), the banker's comments and the bank's risk tolerance.</p></li>
+  <li class="arch-node"><p class="arch-kicker">Agent 1</p><p class="arch-title">Behavioural agent</p><p class="arch-desc">Turns three months of transactions into features and profiles, such as income stability, savings habit and spending concentration, and compares the applicant with the 10 most similar of 1,000 synthetic users.</p></li>
+  <li class="arch-node arch-group"><p class="arch-kicker">Agents 2 to 5</p><p class="arch-title">Decision stage</p>
+    <ul class="arch-tools">
+      <li><strong>Interest-rate agent</strong><span>Random-forest regressor trained on Lending Club loans</span></li>
+      <li><strong>Risk agent</strong><span>Logistic regression giving the probability that a loan goes bad</span></li>
+      <li><strong>Decision agent</strong><span>GPT-4o, grounded on the 10 most similar Lending Club loans retrieved from a Qdrant vector database</span></li>
+      <li><strong>RAG validation agent</strong><span>LLM judge scoring the decision's faithfulness, relevance and correctness against the retrieved loans</span></li>
+    </ul></li>
+  <li class="arch-node arch-gate"><p class="arch-kicker">Agent 6</p><p class="arch-title">Evaluator agent</p><p class="arch-desc">Reviews profiles, decision and terms against the bank's risk tolerance and the banker's comments, then routes the case:</p>
+    <ul class="arch-routes">
+      <li class="ok">Approve: write the report</li>
+      <li class="back">Revise profiles: back to agent 1</li>
+      <li class="back">Revise decision or terms: back to the decision stage</li>
+      <li class="limit">At most 3 revisions</li>
+    </ul></li>
+  <li class="arch-node arch-io"><p class="arch-kicker">Agent 7</p><p class="arch-title">Report generator</p><p class="arch-desc">Writes the decision, a short motivation and a full report. The banker can edit and regenerate it.</p></li>
+</ol>
+<figcaption>CLARA's architecture. The agents share one state object in a LangChain chain; every agent's output, validation score and token count is logged.</figcaption>
+</figure>
+</section>
+<section aria-labelledby="the-data">
+<h2 id="the-data">The data</h2>
+<ul>
+<li><strong>Lending Club:</strong> the public Lending Club loan data from 2007 to 2018. Over 2.5 million loan applications train the interest-rate and risk models, and about 3 GB of historical loan records are embedded in a Qdrant vector database for retrieving similar cases.</li>
+<li><strong>Synthetic applicants:</strong> real transaction data is private, so I generated 1,000 synthetic users, each with labelled bank and card transaction files. They serve as the reference cohort for the behavioural agent and as demo inputs.</li>
+<li><strong>Features:</strong> from transactions, income and expense levels and volatility, savings rate, overdraft frequency, discretionary and top-category spending shares, credit-card repayment ratio and trends; from the form, loan amount and term, income, debt-to-income ratio, employment length, home ownership, delinquencies and bankruptcies, plus TF-IDF features of job title and loan purpose. Loans that were charged off, defaulted or ran late count as bad loans for the risk model.</li>
+</ul>
 </section>
 <section aria-labelledby="evaluation-and-safeguards">
 <h2 id="evaluation-and-safeguards">Evaluation and safeguards</h2>
-<p>Implemented shared-state orchestration and LLM-as-judge checks for faithfulness, relevance, and correctness, with bounded revision loops and logging of agent outputs and token usage.</p>
+<ul>
+<li><strong>Two independent checks on every decision.</strong> The RAG validation agent scores it for faithfulness, relevance and correctness against the retrieved loans. The evaluator then reviews the whole case against the bank's risk tolerance and the banker's comments, and can send the profiles or the decision back.</li>
+<li><strong>It catches real mistakes.</strong> In one of the three worked examples, the first draft rejected a stable applicant. The validator scored its correctness 0.3 because the reasoning cited figures that were not in the data, the evaluator sent it back, and the revised decision approved the loan with adjusted terms, which the evaluator then signed off.</li>
+<li><strong>Bounded loops.</strong> At most three revisions, then the report is written, so a disagreement between agents cannot run up cost indefinitely.</li>
+<li><strong>Auditable and cheap.</strong> Every agent's output, every validation score and every API call's tokens and cost are logged. All development and testing used about 505,000 tokens, about $1.63.</li>
+</ul>
+</section>
+<section aria-labelledby="what-i-would-improve">
+<h2 id="what-i-would-improve">What I would improve</h2>
+<ul>
+<li><strong>Validate the models properly:</strong> a time-based split on loan issue dates, with discrimination and calibration reported for the risk model and error by loan grade for the interest-rate model.</li>
+<li><strong>Measure decisions against people:</strong> a labelled set of applications with bankers' decisions, to measure agreement directly instead of relying only on LLM judges.</li>
+<li><strong>Retrieve on structure, not text:</strong> replace the text embedding of each application with filters on purpose, term and grade plus numeric similarity.</li>
+<li><strong>Review fairness and compliance</strong> before any real use: compare outcomes across applicant groups and make the explanations meet the requirements for explaining credit decisions.</li>
+<li><strong>Make it faster:</strong> load the models once rather than on every call, and run the three validation checks in parallel. A full assessment currently takes a couple of minutes.</li>
+</ul>
 </section>
 <ul class="link-list">
   <li><a href="https://github.com/idanh8/CLARA" rel="noopener">idanh8/CLARA</a><span class="link-note">Loan-assessment prototype combining predictive models, retrieval, LLM agents, and evaluation-driven revisions.</span></li>
@@ -54,8 +111,11 @@
   <nav class="toc" aria-label="On this page">
     <p>On this page</p>
     <ol>
-      <li><a href="#what-it-does">What it does</a></li>
+      <li><a href="#the-problem">The problem</a></li>
+      <li><a href="#what-i-built">What I built</a></li>
+      <li><a href="#the-data">The data</a></li>
       <li><a href="#evaluation-and-safeguards">Evaluation and safeguards</a></li>
+      <li><a href="#what-i-would-improve">What I would improve</a></li>
     </ol>
   </nav>
 </div>

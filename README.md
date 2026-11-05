@@ -54,7 +54,7 @@ HTML escaping: write `&amp;` for an ampersand and `&quot;` for a double quote in
 ## The interactive forest plot
 
 The plot on the football page reads its data from the `<script type="application/json" id="forest-data">` block in `projects/football-causality.html`. That data is `rerun/results.csv` from
-https://github.com/idanh8/manager_replacement_causality/tree/main/rerun (48 rows: three outcomes, eight estimators, two bootstrap schemes).
+https://github.com/idanh8/manager_replacement_causality/tree/main/rerun (the 32 rows for league points and the composite score: eight estimators, two bootstrap schemes each).
 
 If the rerun output ever changes:
 
