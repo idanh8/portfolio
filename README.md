@@ -11,7 +11,7 @@ index.html                         Home: intro, filterable project cards, contac
 projects/nescal-thesis.html        M.Sc. thesis research (NeSCal)
 projects/football-causality.html   Manager-replacement causal study, with the interactive forest plot
 projects/clara.html                CLARA multi-agent loan risk assessment
-projects/vr-typing.html            VR typing interface (placeholders only so far)
+projects/future-of-typing.html     The Future of Typing (concept keyboard for AR)
 404.html                           Not-found page
 Idan_Horowitz_CV.pdf               CV, linked from the header and footer
 assets/css/site.css                All styling, including light/dark tokens at the top
@@ -31,14 +31,13 @@ Then open http://localhost:8000. Opening `index.html` directly from disk also wo
 
 ## Before launch
 
-1. Fill every placeholder. They render as yellow `[[...]]` boxes. This must print nothing:
+1. Placeholders render as yellow `[[...]]` boxes. There are none now; this must keep printing nothing:
 
    ```bash
    grep -rn '\[\[' --include='*.html' .
    ```
 
-2. Remove `<meta name="robots" content="noindex">` from every page if you want search engines to list the site.
-3. Check the arXiv link on the thesis page (`arXiv:2610.09020`) resolves to the right paper.
+2. Every page has `<meta name="robots" content="noindex">`, so search engines will not list the site. Remove that line from each page if you want it to be found by search.
 
 ## Editing content
 
