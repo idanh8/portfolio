@@ -29,7 +29,7 @@
     <a class="back-link" href="../index.html#work"><span aria-hidden="true">&larr;</span> All work</a>
     <p class="eyebrow">M.Sc. thesis research &middot; Technion &middot; 2024&ndash;2026</p>
     <h1>Neighborhood Smoothing for Calibration</h1>
-    <p class="lede">NeSCal is a training regulariser that makes neural networks' confidence more trustworthy by smoothing predictions across neighbouring examples in the network's own representation space.</p>
+    <p class="lede">NeSCal is a training regulariser that makes neural networks' confidence more relaible by smoothing predictions across neighbouring examples in the network's own representation space.</p>
     <ul class="meta-row">
       <li>Supervised by Prof. Avigdor Gal</li>
       <li><a href="https://github.com/idanh8/nescal_paper_code" rel="noopener">Code</a></li>
@@ -47,12 +47,11 @@
   <li class="stat"><p class="stat-label">Better than cross-entropy</p><p class="stat-value">11 of 11</p><p class="stat-note">Lower test NLL in every main dataset and architecture setting</p></li>
   <li class="stat"><p class="stat-label">Extra inference cost</p><p class="stat-value">None</p><p class="stat-note">The neighbour graph is used only during training</p></li>
 </ul>
-<p>NLL (negative log-likelihood) measures how much probability a model puts on the right answer, so it rewards being confident when right and penalises being confident when wrong. Temperature scaling is the standard post-hoc fix for overconfidence; NeSCal's advantage held after it was applied.</p>
 </section>
 <section aria-labelledby="the-problem">
 <h2 id="the-problem">The problem</h2>
 <p>A classifier is calibrated when its confidence matches how often it is right: of all the predictions it makes with 80% confidence, about 80% should be correct. Modern deep networks tend to be overconfident, which matters wherever a predicted probability feeds a decision.</p>
-<p>Training-time fixes such as focal loss, label smoothing, MMCE and MDCA adjust each prediction, or a batch of confidences, on its own. None of them uses where examples sit in the network's representation space. NeSCal starts from the idea that examples the network already represents as similar should receive similar predictive distributions, and that enforcing this improves calibration.</p>
+<p>Training-time fixes such as focal loss, label smoothing, MMCE and MDCA adjust each prediction, or a batch of confidences, on its own. None of them utilize <em>where</em> the examples sit in the network's representation space. NeSCal is developed from the idea that examples which the network already represents as similar should receive similar predictive distributions, and that enforcing this improves calibration.</p>
 </section>
 <section aria-labelledby="how-nescal-works">
 <h2 id="how-nescal-works">How NeSCal works</h2>
