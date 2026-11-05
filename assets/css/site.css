@@ -438,3 +438,20 @@ mark.placeholder {
 
 /* Lists that are layout, not bullets, take no prose indent */
 .prose ul.stats, .prose ul.link-list, .prose ul.components, .prose ul.viz-legend { padding-left: 0; }
+
+/* ---------- CV page ---------- */
+.cv-section { padding: 2.25rem 0 1rem; border-bottom: 1px solid var(--border); }
+.cv-section:last-child { border-bottom: 0; }
+.cv-section h2 { margin: 0 0 1.25rem; }
+.cv-entry { max-width: var(--measure); margin: 0 0 1.75rem; }
+.cv-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: baseline; }
+.cv-head h3 { margin: 0; font-size: 1.15rem; grid-column: 1; grid-row: 1; }
+.cv-dates { margin: 0; grid-column: 2; grid-row: 1; font-size: 0.88rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cv-org { margin: 0.1rem 0 0.5rem; grid-column: 1 / -1; color: var(--text-2); }
+.cv-note { margin: 0; color: var(--text-2); font-size: 0.95rem; }
+.cv-entry ul, .cv-list { margin: 0; padding-left: 1.2rem; max-width: var(--measure); }
+.cv-entry li, .cv-list li { margin: 0.3rem 0; }
+@media print {
+  .site-footer, .project-hero .meta-row { display: none; }
+  .cv-section { break-inside: avoid-page; }
+}

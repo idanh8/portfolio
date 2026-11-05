@@ -13,6 +13,7 @@ projects/football-causality.html   Manager-replacement causal study, with the in
 projects/clara.html                CLARA multi-agent loan risk assessment
 projects/future-of-typing.html     The Future of Typing (concept keyboard for AR)
 404.html                           Not-found page
+cv.html                            CV page (experience, education, awards, volunteering), linked from every "CV" link
 Idan_Horowitz_CV.pdf               CV, linked from the header and footer
 assets/css/site.css                All styling, including light/dark tokens at the top
 assets/js/site.js                  Theme toggle, project filters, contents highlighting, image lightbox, scroll reveal
@@ -45,9 +46,9 @@ The HTML files are the content; edit the text inside the tags directly.
 
 - Project card titles, summaries and tags: `index.html`, inside `<ul class="work-grid">`. A card's `data-tags` attribute (separated by `|`) controls which filter chips show it; the chips are in `<div class="filters">`.
 - Project text: the matching file in `projects/`. Each `<section>` has an `<h2>` with an `id`; the "On this page" list at the bottom of the file links to those ids, so rename both together.
-- Header and footer are repeated in every page. Change them in all six files.
+- Header and footer are repeated in every page. Change them in all seven files.
 - Colours: the custom properties at the top of `assets/css/site.css` (light first, then the same names for dark).
-- CV: replace `Idan_Horowitz_CV.pdf` with a file of the same name.
+- CV PDF: replace `Idan_Horowitz_CV.pdf` with a file of the same name.
 
 HTML escaping: write `&amp;` for an ampersand and `&quot;` for a double quote inside attribute values.
 
