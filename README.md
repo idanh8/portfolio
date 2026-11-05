@@ -68,6 +68,16 @@ Without JavaScript the page shows the static figure `assets/img/forest-points.pn
 
 1. Create a public repository and push the contents of this folder to the root of `main`.
 2. Settings > Pages > Build and deployment: Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
-3. The site appears at `https://<user>.github.io/<repo>/` within a couple of minutes.
+3. The site appears at `https://<user>.github.io/<repo>/` (here `https://idanh8.github.io/portfolio/`) within a couple of minutes.
 
 The `.nojekyll` file tells GitHub Pages to serve the files as they are.
+
+## If links give "There isn't a GitHub Pages site here"
+
+That page is GitHub's, not this site's, so the request never reached the site. Check, in order:
+
+1. Settings > Pages shows "Your site is live at ...". Use exactly that address.
+2. Settings > Pages > Custom domain. If a domain is filled in (for example `idanh.co`), GitHub redirects every page to it, and the site only works once that domain's DNS points to GitHub. Either clear the field and click Save, or finish the DNS setup (GitHub's guide: "Managing a custom domain for your GitHub Pages site").
+3. After renaming the repository, the address changes to match the new name (`https://<user>.github.io/<new-name>/`). Old bookmarks and cached tabs point at the old address.
+
+The pages also guard against the one case the site itself can cause: opening the home page at an address without a trailing slash, where relative links would otherwise resolve one folder too high. The 404 page sets its base address itself, so its styles and links work at any depth.

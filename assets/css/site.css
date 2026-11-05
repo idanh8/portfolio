@@ -388,3 +388,14 @@ mark.placeholder {
   .site-header, .theme-toggle, .filters, .toc, .viz-controls { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- Home: portrait in the hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.portrait {
+  order: -1; width: 112px; height: 112px; border-radius: 50%; object-fit: cover;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+@media (min-width: 52rem) {
+  .hero { grid-template-columns: minmax(0, 1fr) 300px; gap: 3.5rem; }
+  .portrait { order: 0; width: 300px; height: 300px; border-radius: 28px; }
+}
