@@ -32,7 +32,7 @@
     <p class="lede">Seven agents that combine predictive models, retrieval over 2.5 million real loans and LLM reasoning to assess a loan application, check their own work, and write up the decision.</p>
     <ul class="meta-row">
       <li><a href="https://github.com/idanh8/CLARA" rel="noopener">Code</a></li>
-      <li>LangChain &middot; GPT-4o &middot; Qdrant &middot; scikit-learn &middot; Streamlit</li>
+      <li>LangChain &middot; RAG &middot; Qdrant &middot; Streamlit</li>
     </ul>
   </div>
 </div>
@@ -80,7 +80,7 @@
 <h2 id="the-data">The data</h2>
 <ul>
 <li><strong>Lending Club:</strong> the public Lending Club loan data from 2007 to 2018. Over 2.5 million loan applications train the interest-rate and risk models, and about 3 GB of historical loan records are embedded in a Qdrant vector database for retrieving similar cases.</li>
-<li><strong>Synthetic applicants:</strong> real transaction data is private, so I generated 1,000 synthetic users, each with labelled bank and card transaction files. They serve as the reference cohort for the behavioural agent and as demo inputs.</li>
+<li><strong>Synthetic applicants:</strong> real transaction data is private, so 1,000 synthetic users were generated, each with labelled bank and card transaction files. They serve as the reference cohort for the behavioural agent and as demo inputs.</li>
 <li><strong>Features:</strong> from transactions, income and expense levels and volatility, savings rate, overdraft frequency, discretionary and top-category spending shares, credit-card repayment ratio and trends; from the form, loan amount and term, income, debt-to-income ratio, employment length, home ownership, delinquencies and bankruptcies, plus TF-IDF features of job title and loan purpose. Loans that were charged off, defaulted or ran late count as bad loans for the risk model.</li>
 </ul>
 </section>
@@ -88,15 +88,15 @@
 <h2 id="evaluation-and-safeguards">Evaluation and safeguards</h2>
 <ul>
 <li><strong>Two independent checks on every decision.</strong> The RAG validation agent scores it for faithfulness, relevance and correctness against the retrieved loans. The evaluator then reviews the whole case against the bank's risk tolerance and the banker's comments, and can send the profiles or the decision back.</li>
-<li><strong>It catches real mistakes.</strong> In one of the three worked examples, the first draft rejected a stable applicant. The validator scored its correctness 0.3 because the reasoning cited figures that were not in the data, the evaluator sent it back, and the revised decision approved the loan with adjusted terms, which the evaluator then signed off.</li>
+<li><strong>It catches real mistakes.</strong> In a worked example, the first draft rejected a stable applicant. The validator scored its correctness 0.3 because the reasoning cited figures that were not in the data, the evaluator sent it back, and the revised decision approved the loan with adjusted terms, which the evaluator then signed off.</li>
 <li><strong>Bounded loops.</strong> At most three revisions, then the report is written, so a disagreement between agents cannot run up cost indefinitely.</li>
-<li><strong>Auditable and cheap.</strong> Every agent's output, every validation score and every API call's tokens and cost are logged. All development and testing used about 505,000 tokens, about $1.63.</li>
+<li><strong>Auditable and cheap.</strong> Every agent's output, every validation score and every API call's tokens and cost are logged. All development and testing used about 505,000 tokens, about $1.63, and under 2% of our budget.</li>
 </ul>
 </section>
-<section aria-labelledby="what-i-would-improve">
+<section aria-labelledby="what-i-would-improve today">
 <h2 id="what-i-would-improve">What I would improve</h2>
 <ul>
-<li><strong>Validate the models properly:</strong> a time-based split on loan issue dates, with discrimination and calibration reported for the risk model and error by loan grade for the interest-rate model.</li>
+<li><strong>Strengthen validation:</strong> a time-based split on loan issue dates, with discrimination and calibration reported for the risk model and error by loan grade for the interest-rate model.</li>
 <li><strong>Measure decisions against people:</strong> a labelled set of applications with bankers' decisions, to measure agreement directly instead of relying only on LLM judges.</li>
 <li><strong>Retrieve on structure, not text:</strong> replace the text embedding of each application with filters on purpose, term and grade plus numeric similarity.</li>
 <li><strong>Review fairness and compliance</strong> before any real use: compare outcomes across applicant groups and make the explanations meet the requirements for explaining credit decisions.</li>
