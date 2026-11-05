@@ -69,30 +69,24 @@
     });
   }
 
-  /* ---------- Table of contents: highlight the section in view ---------- */
-  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
-  if (tocLinks.length && "IntersectionObserver" in window) {
-    var byId = {};
-    tocLinks.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
-    var visible = {};
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { visible[e.target.getAttribute("data-toc-id")] = e.isIntersecting; });
-      var first = null;
-      tocLinks.forEach(function (a) {
-        var id = a.getAttribute("href").slice(1);
-        if (!first && visible[id]) first = a;
-      });
-      if (first) {
-        tocLinks.forEach(function (a) { a.classList.toggle("is-active", a === first); });
-      }
-    }, { rootMargin: "-15% 0px -60% 0px" });
-    Object.keys(byId).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      var target = el.closest("section") || el;
-      target.setAttribute("data-toc-id", id);
-      io.observe(target);
-    });
+  /* ---------- Section menus (".toc" sidebar, ".section-nav" bar): highlight the section being read ----------
+     The active section is the last one whose heading has scrolled past the sticky header and menu,
+     so it stays right whatever height the menu wraps to. */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a, .section-nav a"));
+  if (tocLinks.length) {
+    var targets = tocLinks.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 80) + 12;
+      var active = 0;
+      targets.forEach(function (el, i) { if (el && el.getBoundingClientRect().top <= line) active = i; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = targets.length - 1;
+      tocLinks.forEach(function (a, i) { a.classList.toggle("is-active", i === active); });
+    };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
   }
 
   /* ---------- Lightbox for figures (falls back to opening the image) ---------- */

@@ -455,3 +455,22 @@ mark.placeholder {
   .site-footer, .project-hero .meta-row { display: none; }
   .cv-section { break-inside: avoid-page; }
 }
+
+/* ---------- CV page: sticky "jump to section" menu ---------- */
+html:has(.section-nav) { scroll-padding-top: 7.5rem; }
+@media (max-width: 34rem) { html:has(.section-nav) { scroll-padding-top: 10.75rem; } }
+.section-nav {
+  position: sticky; top: 3.6rem; z-index: 40;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.section-nav ul { list-style: none; margin: 0; padding: 0.55rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.section-nav a {
+  display: block; white-space: nowrap; font-size: 0.85rem; text-decoration: none; color: var(--text-2);
+  padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+}
+.section-nav a:hover { color: var(--text); border-color: var(--border-strong); }
+.section-nav a.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
+@media print { .section-nav { display: none; } }
