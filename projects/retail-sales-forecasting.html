@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Retail sales forecasting | Idan Horowitz</title>
+<meta name="description" content="A course project comparing classical time-series models, Prophet and an LSTM for forecasting two years of daily retail sales from a US store.">
+<script>(function(){var p=location.pathname;if(location.protocol!=="file:"&&!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html">Idan Horowitz</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../index.html#work">Work</a>
+      <a href="../cv.html">CV</a>
+      <a class="hide-sm" href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<div class="project-hero">
+  <div class="container">
+    <a class="back-link" href="../index.html#work"><span aria-hidden="true">&larr;</span> All work</a>
+    <p class="eyebrow">Time series &middot; Technion course project &middot; Spring 2024</p>
+    <h1>Forecasting retail sales: classical models versus Prophet and an LSTM</h1>
+    <p class="lede">We compared classical time-series models, Prophet and an LSTM on two years of daily sales from a US store. On this small, noisy series, a seasonal ARIMA model forecast the held-out final period best.</p>
+    <ul class="meta-row">
+      <li>Team: Lian Fichman and Idan Horowitz</li>
+      <li>Course: Time Series &amp; Forecasting, Technion</li>
+      <li>Tools: Python, statsmodels, Prophet, XGBoost</li>
+      <li>Code: not available</li>
+    </ul>
+    <p class="cv-note">Course project on public data from a single store. The original code is not available, so the results below come from our final project report. The project was not used for business decisions.</p>
+  </div>
+</div>
+<div class="container project-layout">
+  <article class="prose">
+<section aria-labelledby="the-question">
+<h2 id="the-question">The question</h2>
+<p>Retail sales drive staffing, inventory and planning, so forecasts need to be good enough to act on. We asked which models fit and forecast daily store sales best, whether flexible models such as Prophet and an LSTM beat classical seasonal models on a short, noisy series, and how outside variables such as customer numbers and return rates change forecast accuracy.</p>
+</section>
+<section aria-labelledby="the-data">
+<h2 id="the-data">The data</h2>
+<p>The data are daily sales of one US store in Louisville, Kentucky, taken from a <a href="https://github.com/srjit/sales-time-series-analysis" rel="noopener">public dataset</a> of 10 US stores (Sreekumar &amp; Chirra, 2019). We used 714 daily values from 1 July 2012 to 14 June 2014. Other fields include store location and size, staff on duty, a text description of promotions, the share of items sold on sale, the returns proportion, daily customers and macroeconomic indicators (GDP change, unemployment, CPI). The stores' industry and chain are not identified, and the sales units are not stated. The dataset's authors did not contribute to this project, and we did not use their code.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Daily and monthly sales, July 2012 to June 2014"><table class="data-table">
+<caption>Daily and monthly sales, July 2012 to June 2014</caption>
+<thead><tr><th scope="col">Statistic</th><th scope="col" class="num">Daily</th><th scope="col" class="num">Monthly</th></tr></thead>
+<tbody>
+<tr><th scope="row">Median</th><td class="num">82,654</td><td class="num">84,262</td></tr>
+<tr><th scope="row">Mean</th><td class="num">93,314</td><td class="num">92,840</td></tr>
+<tr><th scope="row">Standard deviation</th><td class="num">30,646</td><td class="num">20,370</td></tr>
+<tr><th scope="row">Maximum</th><td class="num">324,414</td><td class="num">142,333</td></tr>
+<tr><th scope="row">Minimum</th><td class="num">0</td><td class="num">74,428</td></tr>
+</tbody>
+</table></div>
+<figure class="wide">
+  <a class="figure-frame" href="../assets/img/forecasting/monthly-sales.png"><img src="../assets/img/forecasting/monthly-sales.png" alt="Line chart of average monthly sales from July 2012 to mid-2014, with peaks every December." width="886" height="550" loading="lazy"></a>
+  <figcaption>Average monthly sales: a sharp holiday peak each year, then a January drop.</figcaption>
+</figure>
+<p>Sales had no lasting trend but a sharp holiday season every year, building from Black Friday to a Christmas peak before a steep January drop. The store was closed every Christmas Day. Daily sales were skewed by occasional very large days, which made them far noisier than monthly totals, as the two standard deviations show.</p>
+</section>
+<section aria-labelledby="what-we-did">
+<h2 id="what-we-did">What we did</h2>
+<ul>
+  <li><strong>Preparation:</strong> decomposition into trend, seasonality and noise; seasonal differencing (we compared yearly, monthly and combined differencing and used the combination); ACF and PACF plots.</li>
+  <li><strong>Monthly models:</strong> two SARIMA models (one chosen from the ACF and PACF plots, one from an AIC grid search we coded when the automatic search failed), Holt-Winters exponential smoothing and a random-walk state-space model.</li>
+  <li><strong>Daily models:</strong> Prophet, linear regression with Fourier terms, and an LSTM we implemented ourselves. Their error was weighted over four predictions so it could be compared with the monthly models.</li>
+  <li><strong>Outside variables and ML:</strong> customer count and returns proportion added to SARIMA, and four XGBoost models on date features with and without them.</li>
+</ul>
+<p>We judged fit with AIC and BIC, and forecasts by RMSE on a held-out final period the models never saw.</p>
+<figure class="wide">
+  <a class="figure-frame" href="../assets/img/forecasting/decomposition.png"><img src="../assets/img/forecasting/decomposition.png" alt="Four stacked panels: observed daily sales, trend, seasonal component and residuals." width="988" height="790" loading="lazy"></a>
+  <figcaption>The daily series split into trend, seasonal and residual components.</figcaption>
+</figure>
+</section>
+<section aria-labelledby="what-we-found">
+<h2 id="what-we-found">What we found</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Goodness of fit and held-out forecast error. Monthly models were tested on the final 15% of the series; daily models&rsquo; error was weighted over four predictions for comparison."><table class="data-table">
+<caption>Goodness of fit and held-out forecast error. Monthly models were tested on the final 15% of the series; daily models&rsquo; error was weighted over four predictions for comparison.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col" class="num">AIC</th><th scope="col" class="num">BIC</th><th scope="col" class="num">Held-out RMSE</th></tr></thead>
+<tbody>
+<tr><th scope="row">SARIMA1</th><td class="num">538.8</td><td class="num">547.0</td><td class="num">6,424.6</td></tr>
+<tr><th scope="row">SARIMA2</th><td class="num">242.0</td><td class="num">242.5</td><td class="num">6,164.6</td></tr>
+<tr><th scope="row">Holt-Winters</th><td class="num">413.2</td><td class="num">432.0</td><td class="num">Not available</td></tr>
+<tr><th scope="row">State-space random walk</th><td class="num">264.0</td><td class="num">264.8</td><td class="num">32,569.0</td></tr>
+<tr><th scope="row">Linear regression with Fourier terms</th><td class="num">16,910</td><td class="num">17,370</td><td class="num">Over 20,000</td></tr>
+<tr><th scope="row">Prophet</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">12,812.4</td></tr>
+<tr><th scope="row">LSTM</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">28,358.3</td></tr>
+</tbody>
+</table></div>
+<p>SARIMA2 had the lowest held-out error: less than half of Prophet's and under a quarter of the LSTM's. Prophet was the strongest daily model. SARIMA2's 12-month forecast, below, followed the previous year's holiday peak and January dip.</p>
+<figure class="wide">
+  <a class="figure-frame" href="../assets/img/forecasting/sarima-forecast.png"><img src="../assets/img/forecasting/sarima-forecast.png" alt="Monthly sales history with a 12-month SARIMA forecast and confidence band extending into 2015." width="876" height="871" loading="lazy"></a>
+  <figcaption>SARIMA2's 12-month forecast (red, with its confidence band) repeats the previous year's holiday peak and dip.</figcaption>
+</figure>
+<p>Two models showed the classic overfitting trap. The state-space model fitted the history well but forecast badly, with very wide intervals. With Fourier terms, every added term improved fit while making forecasts worse.</p>
+<figure class="wide">
+  <a class="figure-frame" href="../assets/img/forecasting/fourier-terms.png"><img src="../assets/img/forecasting/fourier-terms.png" alt="Line chart: as the number of Fourier terms grows from 0 to 1,000, AIC falls while RMSE rises." width="573" height="455" loading="lazy"></a>
+  <figcaption>More Fourier terms improved fit (AIC, orange) while held-out error rose (RMSE, blue).</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Adding outside variables to SARIMA1 and XGBoost"><table class="data-table">
+<caption>Adding outside variables to SARIMA1 and XGBoost</caption>
+<thead><tr><th scope="col">Model</th><th scope="col" class="num">AIC</th><th scope="col" class="num">BIC</th><th scope="col" class="num">Held-out RMSE</th></tr></thead>
+<tbody>
+<tr><th scope="row">SARIMA1 alone</th><td class="num">538.8</td><td class="num">547.0</td><td class="num">6,424.6</td></tr>
+<tr><th scope="row">SARIMA1 + customer count</th><td class="num">509.9</td><td class="num">519.3</td><td class="num">4,726.0</td></tr>
+<tr><th scope="row">SARIMA1 + returns proportion</th><td class="num">553.7</td><td class="num">563.2</td><td class="num">12,067.1</td></tr>
+<tr><th scope="row">XGBoost, date only</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">22,784.9</td></tr>
+<tr><th scope="row">XGBoost, date + customer count</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">9,283.4</td></tr>
+<tr><th scope="row">XGBoost, date + returns proportion</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">22,102.6</td></tr>
+<tr><th scope="row">XGBoost, all features</th><td class="num">Not applicable</td><td class="num">Not applicable</td><td class="num">15,171.0</td></tr>
+</tbody>
+</table></div>
+<p>Customer counts lowered held-out error in both SARIMA and XGBoost, while the weakly related returns proportion raised SARIMA's error. Customer counts are recorded on the same day as sales, though, so they wouldn't be known in advance in a real forecast. We read this as evidence about which variables matter, not as a usable forecasting gain. XGBoost on date features alone trailed Prophet and both SARIMA models.</p>
+</section>
+<section aria-labelledby="limits">
+<h2 id="limits">Limits</h2>
+<p>One store, two years of data and a single held-out period make these comparisons fragile. The monthly and daily models were evaluated at different granularities, so the ranking across the two groups is approximate. Our LSTM was a simple first attempt, so its poor result says more about this setup and data size than about deep learning for forecasting.</p>
+<figure class="wide">
+  <a class="figure-frame" href="../assets/img/forecasting/lstm-predictions.png"><img src="../assets/img/forecasting/lstm-predictions.png" alt="Daily sales with smooth LSTM training and test predictions that miss the spikes." width="1038" height="547" loading="lazy"></a>
+  <figcaption>Our LSTM's predictions (green on training data, red on the held-out period) are smooth and miss the sales spikes.</figcaption>
+</figure>
+</section>
+<section aria-labelledby="what-i-would-do-differently">
+<h2 id="what-i-would-do-differently">What I would do differently today</h2>
+<ul>
+  <li><strong>Better validation:</strong> rolling-origin backtests instead of one held-out period, with every model compared at the same granularity and horizon against a seasonal-naive baseline.</li>
+  <li><strong>Only forecastable inputs:</strong> lagged or planned variables, such as promotions and holidays, rather than same-day measurements.</li>
+  <li><strong>More series:</strong> all ten stores, which would allow global models that learn across stores and give deep-learning methods enough data to compete fairly.</li>
+  <li><strong>Uncertainty:</strong> evaluate prediction intervals as well as point forecasts, since planning decisions depend on both.</li>
+</ul>
+</section>
+<a class="next-project" href="future-of-typing.html"><span>Next project</span><strong>The Future of Typing</strong></a>
+  </article>
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ol>
+      <li><a href="#the-question">The question</a></li>
+      <li><a href="#the-data">The data</a></li>
+      <li><a href="#what-we-did">What we did</a></li>
+      <li><a href="#what-we-found">What we found</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#what-i-would-do-differently">What I would do differently today</a></li>
+    </ol>
+  </nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-name">Idan Horowitz</p>
+    <ul class="footer-links">
+      <li><a href="mailto:idanhorowitz8@gmail.com">idanhorowitz8@gmail.com</a></li>
+      <li><a href="https://github.com/idanh8" rel="noopener">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/idanho/" rel="noopener">LinkedIn</a></li>
+      <li><a href="../cv.html">CV</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

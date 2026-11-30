@@ -474,3 +474,15 @@ html:has(.section-nav) { scroll-padding-top: 7.5rem; }
 .section-nav a:hover { color: var(--text); border-color: var(--border-strong); }
 .section-nav a.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
 @media print { .section-nav { display: none; } }
+
+/* ---------- Generic data tables (project pages) ---------- */
+.card-context { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.prose > .table-scroll { max-width: 100%; margin: 1.5rem 0; }
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.data-table caption { caption-side: top; text-align: left; color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.6rem; }
+.data-table th, .data-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.data-table thead th { border-bottom: 1px solid var(--border-strong); font-weight: 600; }
+.data-table tbody th { font-weight: 500; }
+.data-table .num { text-align: right; white-space: nowrap; }
