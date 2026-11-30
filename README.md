@@ -1,6 +1,6 @@
 # Portfolio (prototype)
 
-Personal portfolio for Idan Horowitz: four project pages, a home page with filterable project cards, light and dark themes, and an interactive forest plot built from the causality project's seeded rerun.
+Personal portfolio for Idan Horowitz: five project pages, a home page with filterable project cards, light and dark themes, and an interactive forest plot built from the causality project's seeded rerun.
 
 Static HTML, one stylesheet and two small scripts. No framework, no build step, and no external requests (no CDN, web fonts, analytics or trackers). Every page works with JavaScript turned off; the scripts only add interactivity.
 
@@ -10,6 +10,7 @@ Static HTML, one stylesheet and two small scripts. No framework, no build step, 
 index.html                         Home: intro, filterable project cards, contact
 projects/nescal-thesis.html        M.Sc. thesis research (NeSCal)
 projects/football-causality.html   Manager-replacement causal study, with the interactive forest plot
+projects/retail-sales-forecasting.html  Time-series course project: classical models vs Prophet and an LSTM
 projects/clara.html                CLARA multi-agent loan risk assessment
 projects/future-of-typing.html     The Future of Typing (concept keyboard for AR)
 404.html                           Not-found page
@@ -18,7 +19,7 @@ Idan_Horowitz_CV.pdf               CV, linked from the header and footer
 assets/css/site.css                All styling, including light/dark tokens at the top
 assets/js/site.js                  Theme toggle, project filters, contents highlighting, image lightbox, scroll reveal
 assets/js/forest.js                Interactive forest plot (outcome and bootstrap toggles, tooltips, table view)
-assets/img/                        Figures
+assets/img/                        Figures (assets/img/forecasting/ holds the retail forecasting plots)
 tools/update_forest_data.py        Optional helper to refresh the plot data from a new results.csv
 ```
 
@@ -44,9 +45,9 @@ Then open http://localhost:8000. Opening `index.html` directly from disk also wo
 
 The HTML files are the content; edit the text inside the tags directly.
 
-- Project card titles, summaries and tags: `index.html`, inside `<ul class="work-grid">`. A card's `data-tags` attribute (separated by `|`) controls which filter chips show it; the chips are in `<div class="filters">`.
+- Project card order is NeSCal, CLARA, football causality, retail forecasting, typing; the next-project links at the end of each project page follow the same order. Project card titles, summaries and tags: `index.html`, inside `<ul class="work-grid">`. A card's `data-tags` attribute (separated by `|`) controls which filter chips show it; the chips are in `<div class="filters">`.
 - Project text: the matching file in `projects/`. Each `<section>` has an `<h2>` with an `id`; the "On this page" list at the bottom of the file links to those ids, so rename both together.
-- Header and footer are repeated in every page. Change them in all seven files.
+- Header and footer are repeated in every page. Change them in all eight files.
 - Colours: the custom properties at the top of `assets/css/site.css` (light first, then the same names for dark).
 - CV PDF: replace `Idan_Horowitz_CV.pdf` with a file of the same name.
 
