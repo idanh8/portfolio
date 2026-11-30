@@ -1,4 +1,4 @@
-# Portfolio (prototype)
+# Portfolio
 
 Personal portfolio for Idan Horowitz: five project pages, a home page with filterable project cards, light and dark themes, and an interactive forest plot built from the causality project's seeded rerun.
 
